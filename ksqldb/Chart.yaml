@@ -1,0 +1,18 @@
+apiVersion: v2
+appVersion: 0.29.0
+dependencies:
+- condition: kafka.create
+  name: kafka
+  repository: https://charts.bitnami.com/bitnami/
+  version: 19.0.x
+description: Confluent ksqlDB Helm Chart
+icon: https://github.com/licenseware/helm-charts/raw/main/static/png/ksqldb.jpg
+keywords:
+- ksqldb
+- confluent
+- ksql
+- kafka
+- streaming
+name: ksqldb
+type: application
+version: 0.4.1

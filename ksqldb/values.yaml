@@ -1,0 +1,126 @@
+replicaCount: 1
+
+image:
+  repository: confluentinc/ksqldb-server
+  pullPolicy: IfNotPresent
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+
+extraVolumes:
+  - name: ksqldb-state
+    persistentVolumeClaim:
+      claimName: ksqldb-state-pvc
+
+extraVolumeMounts:
+  - name: ksqldb-state
+    mountPath: /ksqldb-state
+
+
+serviceAccount:
+  create: false
+  annotations: {}
+  name: ""
+  automountServiceAccountToken: false
+
+livenessProbe:
+  httpGet:
+    path: /info
+    port: ksqldb
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+  successThreshold: 1
+
+readinessProbe:
+  httpGet:
+    path: /info
+    port: ksqldb
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+  successThreshold: 1
+
+podAnnotations: {}
+podSecurityContext: 
+    fsGroup: 1000
+
+securityContext: 
+    runAsUser: 1000
+
+
+service:
+  type: ClusterIP
+  port: 8088
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+
+resources: {}
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# =====================
+# Kafka + SASL Config
+# =====================
+configMapPairs:
+  KSQL_BOOTSTRAP_SERVERS: "kafka.kafka.svc.cluster.local:9092"
+  KSQL_KSQL_SERVICE_ID: "ksqldb-cluster1"
+  KSQL_KSQL_STREAMS_STATE_DIR: "/ksqldb-state"
+
+  # SASL / Security config
+KSQL_SECURITY_PROTOCOL: "SASL_PLAINTEXT"
+KSQL_SASL_MECHANISM: "PLAIN"
+KSQL_SASL_JAAS_CONFIG: |
+  org.apache.kafka.common.security.plain.PlainLoginModule required
+  username="icea-lion"
+  password="Qwe123@@";
+# Optional: Use secret for password instead of plain text
+secretPairs: {}
+
+extraEnvFrom: []
+initContainers: []
+
+# =====================
+# Kafka inside Helm (if needed)
+# =====================
+kafka:
+  create: false
+  fullnameOverride: ksqldb-kafka
+  nameOverride: ksqldb-kafka
+  defaultReplicationFactor: 1
+  deleteTopicEnable: true
+  heapOpts: "-Xmx1024m -Xms1024m"
+  numPartitions: 1
+  persistence:
+    enabled: false
+  provisioning:
+    enabled: false
+    topics: []
+  replicaCount: 0
+  zookeeper:
+    persistence:
+      enabled: false
+

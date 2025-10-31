@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-ui
+  namespace: kafka
+  labels:
+    app: kafka-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-ui
+  template:
+    metadata:
+      labels:
+        app: kafka-ui
+    spec:
+      containers:
+      - name: kafka-ui
+        image: provectuslabs/kafka-ui:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        env:
+        - name: KAFKA_CLUSTERS_0_NAME
+          value: "cluster-1"
+        - name: KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS
+          value: "kafka.kafka.svc.cluster.local:9092"
+        - name: KAFKA_CLUSTERS_0_SECURITY_PROTOCOL
+          value: "SASL_PLAINTEXT"
+        - name: KAFKA_CLUSTERS_0_SASL_MECHANISM
+          value: "PLAIN"
+        - name: KAFKA_CLUSTERS_0_SASL_USERNAME
+          value: "icea-lion"
+        - name: KAFKA_CLUSTERS_0_SASL_PASSWORD
+          value: "Qwe123@@"
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 15
+          timeoutSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-ui
+  namespace: kafka
+spec:
+  selector:
+    app: kafka-ui
+  ports:
+    - port: 8080      # internal port
+      targetPort: 8080
+      name: http
+  type: LoadBalancer       # Change to LoadBalancer if you want external access
+# type: LoadBalancer    # Uncomment this line and comment ClusterIP if external access needed
+#   ports:
+#     - port: 8082       # external port for LoadBalancer
+#       targetPort: 8080
+#       name: http
